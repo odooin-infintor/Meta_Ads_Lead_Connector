@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_meta_lead_ads_config_manager,meta.lead.ads.config manager,model_meta_lead_ads_config,sales_team.group_sale_manager,1,1,1,1
+access_meta_lead_ads_form_manager,meta.lead.ads.form manager,model_meta_lead_ads_form,sales_team.group_sale_manager,1,1,1,1
+access_meta_lead_ads_mapping_manager,meta.lead.ads.mapping manager,model_meta_lead_ads_mapping,sales_team.group_sale_manager,1,1,1,1
+access_meta_lead_ads_log_manager,meta.lead.ads.log manager,model_meta_lead_ads_log,sales_team.group_sale_manager,1,1,1,1

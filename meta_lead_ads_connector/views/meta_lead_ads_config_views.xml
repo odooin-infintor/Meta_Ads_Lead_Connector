@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dashboard: one KPI card per connection -->
+    <record id="meta_lead_ads_config_view_kanban" model="ir.ui.view">
+        <field name="name">meta.lead.ads.config.kanban</field>
+        <field name="model">meta.lead.ads.config</field>
+        <field name="arch" type="xml">
+            <kanban create="False" action="action_view_logs" type="object">
+                <field name="token_status"/>
+                <field name="sync_mode"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <field name="name" class="fw-bold fs-4"/>
+                                <div class="text-muted small">Page <field name="page_id"/> · <field name="sync_mode"/></div>
+                            </div>
+                            <span t-if="record.token_status.raw_value == 'valid'" class="badge rounded-pill text-bg-success">Token OK</span>
+                            <span t-elif="record.token_status.raw_value == 'invalid'" class="badge rounded-pill text-bg-danger">Token Invalid</span>
+                            <span t-else="" class="badge rounded-pill text-bg-secondary">Token Not Checked</span>
+                        </div>
+                        <div class="row text-center g-2 my-3">
+                            <div class="col-6 col-md-3">
+                                <div class="border rounded p-2">
+                                    <div class="fs-3 fw-bold text-primary"><field name="kpi_total"/></div>
+                                    <div class="small text-muted">Leads Synced</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="border rounded p-2">
+                                    <div class="fs-3 fw-bold text-info"><field name="kpi_today"/></div>
+                                    <div class="small text-muted">Today</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a name="action_view_failed_logs" type="object" class="d-block border rounded p-2 text-decoration-none">
+                                    <div class="fs-3 fw-bold text-danger"><field name="kpi_failed"/></div>
+                                    <div class="small text-muted">Failed</div>
+                                </a>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="border rounded p-2">
+                                    <div class="fs-3 fw-bold text-success"><field name="kpi_success_rate"/>%</div>
+                                    <div class="small text-muted">Success Rate</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Last poll: <field name="last_poll_ts"/></div>
+                        <footer class="pt-2">
+                            <button name="action_fetch_leads" type="object" class="btn btn-primary btn-sm">Fetch Leads Now</button>
+                            <button name="action_view_leads" type="object" class="btn btn-secondary btn-sm">Leads</button>
+                            <button name="action_view_forms" type="object" class="btn btn-secondary btn-sm">Forms</button>
+                            <button name="action_view_logs" type="object" class="btn btn-secondary btn-sm">Logs</button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_config_view_list" model="ir.ui.view">
+        <field name="name">meta.lead.ads.config.list</field>
+        <field name="model">meta.lead.ads.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="page_id"/>
+                <field name="sync_mode"/>
+                <field name="import_as"/>
+                <field name="team_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="token_status" widget="badge"
+                       decoration-success="token_status == 'valid'" decoration-danger="token_status == 'invalid'"/>
+                <field name="last_poll_ts"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_config_view_form" model="ir.ui.view">
+        <field name="name">meta.lead.ads.config.form</field>
+        <field name="model">meta.lead.ads.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection"
+                            class="btn-primary" invisible="not id"/>
+                    <button name="action_subscribe_page" type="object" string="Subscribe Page"
+                            invisible="not id or sync_mode != 'webhook'"/>
+                    <button name="action_sync_forms" type="object" string="Sync Forms" invisible="not id"/>
+                    <button name="action_fetch_leads" type="object" string="Fetch Leads Now" invisible="not id"/>
+                    <button name="action_check_token" type="object" string="Check Token" invisible="not id"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="token_status != 'invalid'">
+                    <strong>Token problem:</strong> <field name="token_message" class="d-inline"/>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leads" type="object" class="oe_stat_button" icon="fa-star">
+                            <field name="kpi_total" widget="statinfo" string="Leads"/>
+                        </button>
+                        <button name="action_view_forms" type="object" class="oe_stat_button" icon="fa-wpforms">
+                            <field name="form_count" widget="statinfo" string="Lead Forms"/>
+                        </button>
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="log_count" widget="statinfo" string="Import Logs"/>
+                        </button>
+                        <button name="action_view_failed_logs" type="object" class="oe_stat_button text-danger"
+                                icon="fa-exclamation-triangle" invisible="not kpi_failed">
+                            <field name="kpi_failed" widget="statinfo" string="Failed"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. My Company Facebook Page"/></h1>
+                    </div>
+                    <group>
+                        <group name="meta_credentials" string="Meta Credentials">
+                            <field name="page_id"/>
+                            <field name="app_id"/>
+                            <field name="page_access_token" password="True"/>
+                            <field name="app_secret" password="True"/>
+                            <field name="graph_version"/>
+                        </group>
+                        <group name="meta_webhook" string="Sync">
+                            <field name="sync_mode" widget="radio"/>
+                            <field name="webhook_url" widget="CopyClipboardChar" invisible="sync_mode != 'webhook'"/>
+                            <field name="verify_token" widget="CopyClipboardChar" invisible="sync_mode != 'webhook'"/>
+                            <field name="last_poll_ts"/>
+                            <field name="last_poll_count"/>
+                        </group>
+                        <group name="crm_defaults" string="CRM Defaults">
+                            <field name="import_as" widget="radio" options="{'horizontal': true}"/>
+                            <field name="team_id"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="source_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="activity_type_id"/>
+                        </group>
+                        <group name="contacts_duplicates" string="Contacts &amp; Duplicates">
+                            <field name="create_partner"/>
+                            <field name="duplicate_action"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Field Mapping" name="field_mapping">
+                            <field name="mapping_ids">
+                                <list editable="bottom">
+                                    <field name="meta_field"/>
+                                    <field name="field_id" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Standard questions are mapped automatically: email, phone number, full name,
+                                first and last name, company name, job title, street address, city, state,
+                                country, zip / post code and website. Unmapped answers are added to the
+                                lead's internal notes.
+                            </p>
+                        </page>
+                        <page string="Lead Forms" name="lead_forms">
+                            <field name="form_ids">
+                                <list editable="bottom" create="False">
+                                    <field name="name"/>
+                                    <field name="meta_form_id"/>
+                                    <field name="meta_status"/>
+                                    <field name="import_enabled" widget="boolean_toggle"/>
+                                    <field name="import_as"/>
+                                    <field name="team_id"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="lead_count"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Click <strong>Sync Forms</strong> to load the Page's lead forms. Empty values use the
+                                connection defaults.
+                            </p>
+                        </page>
+                        <page string="Token" name="token">
+                            <group>
+                                <group>
+                                    <field name="token_status"/>
+                                    <field name="token_message"/>
+                                </group>
+                                <group>
+                                    <field name="token_checked_at"/>
+                                    <field name="token_expires_at"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                Tokens are checked daily. Fill in the App ID to also see the expiry date and
+                                verify the granted permissions.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_config_view_search" model="ir.ui.view">
+        <field name="name">meta.lead.ads.config.search</field>
+        <field name="model">meta.lead.ads.config</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="page_id"/>
+                <filter name="token_invalid" string="Token Invalid" domain="[('token_status', '=', 'invalid')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_dashboard_action" model="ir.actions.act_window">
+        <field name="name">Meta Lead Ads Dashboard</field>
+        <field name="res_model">meta.lead.ads.config</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="meta_lead_ads_config_view_kanban"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect a Facebook Page</p>
+            <p>Go to Configuration &gt; Meta Lead Ads &gt; Connections to add your first Page.</p>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_config_action" model="ir.actions.act_window">
+        <field name="name">Meta Lead Ads Connections</field>
+        <field name="res_model">meta.lead.ads.config</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="view_id" ref="meta_lead_ads_config_view_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect a Facebook Page</p>
+            <p>Import Facebook and Instagram Lead Ads into your CRM in real time.</p>
+        </field>
+    </record>
+</odoo>

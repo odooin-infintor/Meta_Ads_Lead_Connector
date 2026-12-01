@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="meta_lead_ads_log_view_list" model="ir.ui.view">
+        <field name="name">meta.lead.ads.log.list</field>
+        <field name="model">meta.lead.ads.log</field>
+        <field name="arch" type="xml">
+            <list create="False" decoration-danger="state == 'error'" decoration-success="state == 'done'"
+                  decoration-warning="state == 'duplicate'" decoration-muted="state == 'ignored'"
+                  decoration-info="state == 'pending'">
+                <header>
+                    <button name="action_retry" type="object" string="Retry"/>
+                </header>
+                <field name="create_date" string="Received"/>
+                <field name="config_id"/>
+                <field name="mla_lead_id"/>
+                <field name="form_id" optional="hide"/>
+                <field name="lead_id"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'error'" decoration-success="state == 'done'"
+                       decoration-warning="state == 'duplicate'" decoration-info="state == 'pending'"/>
+                <field name="attempt_count" optional="hide"/>
+                <field name="error" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_log_view_form" model="ir.ui.view">
+        <field name="name">meta.lead.ads.log.form</field>
+        <field name="model">meta.lead.ads.log</field>
+        <field name="arch" type="xml">
+            <form create="False">
+                <header>
+                    <button name="action_retry" type="object" string="Retry" class="btn-primary"
+                            invisible="state not in ('pending', 'error')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="config_id" readonly="1"/>
+                            <field name="mla_lead_id"/>
+                            <field name="form_id"/>
+                        </group>
+                        <group>
+                            <field name="lead_id"/>
+                            <field name="attempt_count"/>
+                            <field name="create_date" string="Received"/>
+                            <field name="write_date" string="Last Update"/>
+                        </group>
+                    </group>
+                    <group string="Message" invisible="not error">
+                        <field name="error" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Payload">
+                        <field name="payload" nolabel="1" colspan="2" widget="code" options="{'mode': 'javascript'}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_log_view_search" model="ir.ui.view">
+        <field name="name">meta.lead.ads.log.search</field>
+        <field name="model">meta.lead.ads.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="mla_lead_id"/>
+                <field name="config_id"/>
+                <field name="lead_id"/>
+                <filter name="error" string="Errors" domain="[('state', '=', 'error')]"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="done" string="Created" domain="[('state', '=', 'done')]"/>
+                <filter name="duplicate" string="Duplicates" domain="[('state', '=', 'duplicate')]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('create_date', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_config" string="Connection" context="{'group_by': 'config_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_log_action" model="ir.actions.act_window">
+        <field name="name">Meta Lead Ads Import Logs</field>
+        <field name="res_model">meta.lead.ads.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No leads received yet</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_inherit_meta_lead_ads" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.meta.lead.ads</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_mla_logs" type="object" class="oe_stat_button" icon="fa-facebook-square"
+                        invisible="not mla_lead_id" groups="sales_team.group_sale_manager">
+                    <field name="mla_log_count" widget="statinfo" string="Meta Log"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Meta Ads" name="meta_lead_ads" invisible="not mla_lead_id">
+                    <group>
+                        <group>
+                            <field name="mla_platform"/>
+                            <field name="mla_campaign_name"/>
+                            <field name="mla_adset_name"/>
+                            <field name="mla_ad_name"/>
+                            <field name="mla_is_organic"/>
+                        </group>
+                        <group>
+                            <field name="mla_lead_id"/>
+                            <field name="mla_form_id"/>
+                            <field name="mla_lead_form_id" groups="sales_team.group_sale_manager"/>
+                            <field name="mla_config_id" groups="sales_team.group_sale_manager"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="meta_lead_ads_crm_lead_view_search" model="ir.ui.view">
+        <field name="name">crm.lead.search.meta.lead.ads</field>
+        <field name="model">crm.lead</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="mla_facebook" string="Facebook" domain="[('mla_platform', '=', 'facebook')]"/>
+                <filter name="mla_instagram" string="Instagram" domain="[('mla_platform', '=', 'instagram')]"/>
+                <filter name="mla_organic" string="Organic" domain="[('mla_is_organic', '=', True)]"/>
+                <group>
+                    <filter name="mla_group_platform" string="Meta Platform" context="{'group_by': 'mla_platform'}"/>
+                    <filter name="mla_group_form" string="Meta Lead Form" context="{'group_by': 'mla_lead_form_id'}"/>
+                    <filter name="mla_group_campaign" string="Meta Campaign" context="{'group_by': 'mla_campaign_name'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- All Meta leads, used by the smart buttons -->
+    <record id="meta_lead_ads_crm_lead_action" model="ir.actions.act_window">
+        <field name="name">Meta Leads</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="domain">[('mla_lead_id', '!=', False)]</field>
+        <field name="search_view_id" ref="meta_lead_ads_crm_lead_view_search"/>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- Reports -->
+    <record id="meta_lead_ads_report_by_day_action" model="ir.actions.act_window">
+        <field name="name">Meta Leads by Day</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('mla_lead_id', '!=', False)]</field>
+        <field name="search_view_id" ref="meta_lead_ads_crm_lead_view_search"/>
+        <field name="context">{'active_test': False, 'group_by': ['create_date:day'], 'graph_mode': 'line', 'pivot_row_groupby': ['create_date:day']}</field>
+    </record>
+
+    <record id="meta_lead_ads_report_by_form_action" model="ir.actions.act_window">
+        <field name="name">Meta Leads by Form</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('mla_lead_id', '!=', False)]</field>
+        <field name="search_view_id" ref="meta_lead_ads_crm_lead_view_search"/>
+        <field name="context">{'active_test': False, 'group_by': ['mla_lead_form_id'], 'graph_mode': 'bar', 'pivot_row_groupby': ['mla_lead_form_id']}</field>
+    </record>
+
+    <record id="meta_lead_ads_report_by_campaign_action" model="ir.actions.act_window">
+        <field name="name">Meta Leads by Campaign</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('mla_lead_id', '!=', False)]</field>
+        <field name="search_view_id" ref="meta_lead_ads_crm_lead_view_search"/>
+        <field name="context">{'active_test': False, 'group_by': ['mla_campaign_name'], 'graph_mode': 'bar', 'pivot_row_groupby': ['mla_campaign_name']}</field>
+    </record>
+
+    <record id="meta_lead_ads_report_by_platform_action" model="ir.actions.act_window">
+        <field name="name">Meta Leads by Platform</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('mla_lead_id', '!=', False)]</field>
+        <field name="search_view_id" ref="meta_lead_ads_crm_lead_view_search"/>
+        <field name="context">{'active_test': False, 'group_by': ['mla_platform'], 'graph_mode': 'pie', 'pivot_row_groupby': ['mla_platform']}</field>
+    </record>
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- CRM > Meta Lead Ads -->
+    <menuitem id="meta_lead_ads_menu_main" name="Meta Lead Ads" parent="crm.crm_menu_root"
+              sequence="18" groups="sales_team.group_sale_manager"/>
+    <menuitem id="meta_lead_ads_menu_dashboard" name="Dashboard" parent="meta_lead_ads_menu_main"
+              action="meta_lead_ads_dashboard_action" sequence="10"/>
+    <menuitem id="meta_lead_ads_menu_leads" name="Meta Leads" parent="meta_lead_ads_menu_main"
+              action="meta_lead_ads_crm_lead_action" sequence="20"/>
+    <menuitem id="meta_lead_ads_menu_log" name="Import Logs" parent="meta_lead_ads_menu_main"
+              action="meta_lead_ads_log_action" sequence="30"/>
+    <menuitem id="meta_lead_ads_menu_reporting" name="Reporting" parent="meta_lead_ads_menu_main" sequence="40"/>
+    <menuitem id="meta_lead_ads_menu_report_day" name="Leads by Day" parent="meta_lead_ads_menu_reporting"
+              action="meta_lead_ads_report_by_day_action" sequence="10"/>
+    <menuitem id="meta_lead_ads_menu_report_form" name="Leads by Form" parent="meta_lead_ads_menu_reporting"
+              action="meta_lead_ads_report_by_form_action" sequence="20"/>
+    <menuitem id="meta_lead_ads_menu_report_campaign" name="Leads by Campaign" parent="meta_lead_ads_menu_reporting"
+              action="meta_lead_ads_report_by_campaign_action" sequence="30"/>
+    <menuitem id="meta_lead_ads_menu_report_platform" name="Leads by Platform" parent="meta_lead_ads_menu_reporting"
+              action="meta_lead_ads_report_by_platform_action" sequence="40"/>
+
+    <!-- CRM > Configuration > Meta Lead Ads -->
+    <menuitem id="meta_lead_ads_menu_root" name="Meta Lead Ads" parent="crm.crm_menu_config"
+              sequence="90" groups="sales_team.group_sale_manager"/>
+    <menuitem id="meta_lead_ads_menu_config" name="Connections" parent="meta_lead_ads_menu_root"
+              action="meta_lead_ads_config_action" sequence="10"/>
+    <menuitem id="meta_lead_ads_menu_forms" name="Lead Forms" parent="meta_lead_ads_menu_root"
+              action="meta_lead_ads_form_action" sequence="20"/>
+    <menuitem id="meta_lead_ads_menu_config_log" name="Import Logs" parent="meta_lead_ads_menu_root"
+              action="meta_lead_ads_log_action" sequence="30"/>
+</odoo>
