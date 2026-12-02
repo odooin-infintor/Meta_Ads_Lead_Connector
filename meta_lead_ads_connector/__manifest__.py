@@ -1,6 +1,6 @@
 {
     'name': 'Meta Lead Ads Connector: Facebook & Instagram CRM',
-    'summary': 'Auto-sync Meta (Facebook & Instagram) Lead Ads into Odoo CRM with field mapping, UTM tracking and webhooks.',
+    'summary': 'Facebook & Instagram Lead Ads, straight into your Odoo CRM pipeline: in seconds, assigned, tagged and ready to sell.',
     'description': """
     Meta Lead Ads Connector
     =======================
@@ -17,7 +17,7 @@
     """,
     'price': 99,
     'currency': 'USD',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Sales/CRM',
     "author": "Infintor Solutions",
     "license": "Other proprietary",
