@@ -1,9 +1,6 @@
 {
-    'name': 'Facebook & Instagram Lead Ads Connector for CRM',
-    'summary': 'Auto-import Facebook & Instagram Lead Ads into CRM with field mapping, UTM tracking and webhooks.',
-    # 'name': 'Meta Lead Ads Connector: Facebook & Instagram Leads to Odoo CRM',
-    # 'summary': 'Real-time Facebook and Instagram Lead Ads sync to Odoo CRM with webhook, '
-    #            'field mapping and campaign tracking.',
+    'name': 'Meta Lead Ads Connector: Facebook & Instagram CRM',
+    'summary': 'Auto-sync Meta (Facebook & Instagram) Lead Ads into Odoo CRM with field mapping, UTM tracking and webhooks.',
     'description': """
     Meta Lead Ads Connector
     =======================
